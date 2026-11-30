@@ -49,6 +49,12 @@ Run the steps below as root, from this directory:
 
  4. Review the files. Placeholders such as ${hyperkitty_url} stay as they
     are while the HyperKitty archiver is disabled.
+
+To install a template by hand instead, such as one from tpl/ (see
+tpl/README.md), write it as list and then do step 3:
+
+      sudo -u list mkdir -p TEMPLATE_DIR/domains/<mail-host>/<language>
+      sudo -u list tee TEMPLATE_DIR/domains/<mail-host>/<language>/<name>.txt < FILE > /dev/null
 """
 
 import argparse
