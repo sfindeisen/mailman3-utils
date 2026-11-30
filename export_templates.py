@@ -49,8 +49,7 @@ Run the steps below as root, from this directory:
     No restart is needed.
 
  4. Review the files. Placeholders such as ${hyperkitty_url} stay as they
-    are once the HyperKitty archiver is disabled, and links to the web UI no
-    longer work.
+    are while the HyperKitty archiver is disabled.
 """
 
 import argparse
