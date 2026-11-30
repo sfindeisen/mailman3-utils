@@ -22,17 +22,16 @@ Run the steps below as root, from this directory:
 
       sudo -u postgres psql -l
 
- 2. Export the templates. psql reads the database as postgres and the script
-    writes the files as list; the script is passed with -c, so list needs no
-    read access to this checkout. psql may warn that it cannot change
-    directory, which is harmless. Try a scratch directory such as
-    /tmp/templates first, then use template_dir from mailman.cfg
-    (/var/lib/mailman3/templates on Debian):
+ 2. Export the templates. psql reads the database as postgres. The script,
+    started as root, switches to the list user before it writes anything.
+    psql may warn that it cannot change directory, which is harmless. Try a
+    scratch directory such as /tmp/templates first, then use template_dir
+    from mailman.cfg (/var/lib/mailman3/templates on Debian):
 
       sudo -u postgres psql -d mailman3web -c "COPY (SELECT context,
           identifier, language, name, data FROM postorius_emailtemplate)
           TO STDOUT WITH (FORMAT csv, ENCODING 'UTF8')" |
-        sudo -u list python3 -c "$(cat export_templates.py)" /var/lib/mailman3/templates
+        ./export_templates.py /var/lib/mailman3/templates
 
  3. Mailman core reads a file only when no template URL is registered for
     that template name, so remove the URLs that Postorius registered:
@@ -55,10 +54,23 @@ Run the steps below as root, from this directory:
 import argparse
 import csv
 import os
+import pwd
 import sys
 
 # Mailman core's template subdirectory for each Postorius template context
 CONTEXT_DIRS = {"list": "lists", "domain": "domains", "site": "site"}
+
+# The user Mailman core runs as on Debian, and who owns its template directory
+MAILMAN_USER = "list"
+
+# Switches from root to the given user. Root must not write into a directory
+# that a less privileged user owns: a symlink planted there would redirect
+# the writes anywhere.
+def switch_user(name):
+    user = pwd.getpwnam(name)
+    os.setgroups([])
+    os.setgid(user.pw_gid)
+    os.setuid(user.pw_uid)
 
 # Returns value if it is safe to use as a single path component.
 def path_part(value):
@@ -83,6 +95,9 @@ if __name__ == "__main__":
         epilog="""This program comes with ABSOLUTELY NO WARRANTY.""")
     parser.add_argument("template_dir", help="Mailman core's template directory")
     args = parser.parse_args()
+
+    if os.geteuid() == 0:
+        switch_user(MAILMAN_USER)
 
     # write one file per row: context, identifier, language, name, data
     sys.stdin.reconfigure(encoding="utf-8", newline="")
