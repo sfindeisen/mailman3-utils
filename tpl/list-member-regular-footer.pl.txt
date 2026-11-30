@@ -1,4 +1,3 @@
 --
 Wypisz się: ${short_listname}-leave@${domain}
-Zarządzaj swoją subskrypcją: ${request_email} lub https://${domain}/
-Ta wiadomość: ${hyperkitty_url}
+Zarządzaj swoją subskrypcją: ${request_email}

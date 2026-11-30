@@ -1,4 +1,3 @@
 --
 Unsubscribe: ${short_listname}-leave@${domain}
-Manage your subscription: ${request_email} or https://${domain}/
-This message: ${hyperkitty_url}
+Manage your subscription: ${request_email}
